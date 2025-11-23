@@ -1,0 +1,103 @@
+﻿@{
+    ViewData["Title"] = "Reports";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4"><i class="fas fa-file-alt"></i> Attendance Reports</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="fas fa-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5><i class="fas fa-calendar-day"></i> Daily Report</h5>
+                </div>
+                <div class="card-body">
+                    <p>Generate attendance report for a specific day</p>
+                    <form asp-action="DailyReport" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">Select Date</label>
+                            <input type="date" name="date" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-download"></i> Generate Daily Report
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header bg-success text-white">
+                    <h5><i class="fas fa-calendar-week"></i> Weekly Report</h5>
+                </div>
+                <div class="card-body">
+                    <p>Generate attendance report for current week</p>
+                    <form asp-action="WeeklyReport" method="post">
+                        <button type="submit" class="btn btn-success w-100 mt-4">
+                            <i class="fas fa-download"></i> Generate Weekly Report
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header bg-info text-white">
+                    <h5><i class="fas fa-calendar-alt"></i> Monthly Report</h5>
+                </div>
+                <div class="card-body">
+                    <p>Generate attendance report for a specific month</p>
+                    <form asp-action="MonthlyReport" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">Select Month</label>
+                            <input type="month" name="month" class="form-control" value="@DateTime.Today.ToString("yyyy-MM")" required />
+                        </div>
+                        <button type="submit" class="btn btn-info w-100">
+                            <i class="fas fa-download"></i> Generate Monthly Report
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header bg-warning text-dark">
+                    <h5><i class="fas fa-calendar"></i> Custom Date Range</h5>
+                </div>
+                <div class="card-body">
+                    <p>Generate report for custom date range</p>
+                    <form asp-action="CustomReport" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">From Date</label>
+                            <input type="date" name="dateFrom" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">To Date</label>
+                            <input type="date" name="dateTo" class="form-control" required />
+                        </div>
+                        <button type="submit" class="btn btn-warning w-100">
+                            <i class="fas fa-download"></i> Generate Custom Report
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <a asp-controller="Home" asp-action="Dashboard" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>

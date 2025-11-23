@@ -1,0 +1,38 @@
+﻿@model AttendanceSystem.Models.Department
+@{
+    ViewData["Title"] = "Delete Department";
+}
+
+<div class="container mt-4">
+    <div class="card shadow mx-auto" style="max-width: 600px;">
+        <div class="card-header bg-danger text-white">
+            <h4><i class="fas fa-exclamation-triangle"></i> Delete Department</h4>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-warning">
+                <i class="fas fa-warning"></i> Are you sure you want to delete this department?
+            </div>
+            <dl class="row">
+                <dt class="col-sm-4">Code:</dt>
+                <dd class="col-sm-8">@Model.Code</dd>
+                <dt class="col-sm-4">Name:</dt>
+                <dd class="col-sm-8">@Model.Name</dd>
+                <dt class="col-sm-4">Description:</dt>
+                <dd class="col-sm-8">@(Model.Description ?? "—")</dd>
+                <dt class="col-sm-4">Department Head:</dt>
+                <dd class="col-sm-8">@(Model.Head?.Name ?? "Not Assigned")</dd>
+            </dl>
+            <form asp-action="Delete" method="post">
+                <input type="hidden" asp-for="Id" />
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

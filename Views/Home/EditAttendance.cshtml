@@ -1,0 +1,159 @@
+﻿@model AttendanceSystem.Models.Attendance
+@{
+    ViewData["Title"] = "Edit Attendance";
+    var students = ViewBag.Students as List<AttendanceSystem.Models.User>;
+    var subjects = ViewBag.Subjects as List<AttendanceSystem.Models.Subject>;
+}
+
+<div class="container mt-5">
+    <div class="card shadow-lg mx-auto" style="max-width:600px;">
+        <div class="card-header bg-primary text-white text-center">
+            <h4><i class="fas fa-edit"></i> Edit Attendance</h4>
+        </div>
+        <div class="card-body">
+            <form asp-action="EditAttendance" method="post">
+                <input type="hidden" name="Id" value="@Model.Id" />
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Student *</label>
+                    <select name="UserId" class="form-select" required>
+                        <option value="">Select Student</option>
+                        @if (students != null)
+                        {
+                            @foreach (var s in students)
+                            {
+                                if (s.Id == Model.UserId)
+                                {
+                                    <option value="@s.Id" selected>@s.Name (@s.StudentNumber)</option>
+                                }
+                                else
+                                {
+                                    <option value="@s.Id">@s.Name (@s.StudentNumber)</option>
+                                }
+                            }
+                        }
+                    </select>
+                    <span asp-validation-for="UserId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Subject *</label>
+                    <select name="SubjectId" class="form-select" required>
+                        <option value="">Select Subject</option>
+                        @if (subjects != null)
+                        {
+                            @foreach (var sub in subjects)
+                            {
+                                if (sub.Id == Model.SubjectId)
+                                {
+                                    <option value="@sub.Id" selected>@sub.SubjectName</option>
+                                }
+                                else
+                                {
+                                    <option value="@sub.Id">@sub.SubjectName</option>
+                                }
+                            }
+                        }
+                    </select>
+                    <span asp-validation-for="SubjectId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Date *</label>
+                    <input type="date" name="Date" class="form-control"
+                           value="@Model.Date.ToString("yyyy-MM-dd")" required />
+                    <span asp-validation-for="Date" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Time In *</label>
+                    <input type="time" name="TimeIn" class="form-control"
+                           value="@Model.TimeIn.ToString(@"hh\:mm")" required />
+                    <span asp-validation-for="TimeIn" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Time Out</label>
+                    <input type="time" name="TimeOut" class="form-control"
+                           value="@(Model.TimeOut?.ToString(@"hh\:mm") ?? "")" />
+                    <small class="text-muted">Optional - Leave empty if not yet checked out</small>
+                    <span asp-validation-for="TimeOut" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Status *</label>
+                    <select name="Status" class="form-select" required>
+                        <option value="">Select Status</option>
+                        @{
+                            var isPresent = Model.Status == AttendanceSystem.Models.AttendanceStatus.Present ? "selected" : "";
+                            var isLate = Model.Status == AttendanceSystem.Models.AttendanceStatus.Late ? "selected" : "";
+                            var isAbsent = Model.Status == AttendanceSystem.Models.AttendanceStatus.Absent ? "selected" : "";
+                            var isExcused = Model.Status == AttendanceSystem.Models.AttendanceStatus.Excused ? "selected" : "";
+                            var isHalfDay = Model.Status == AttendanceSystem.Models.AttendanceStatus.HalfDay ? "selected" : "";
+                        }
+                        <option value="Present" selected="@isPresent">✅ Present</option>
+                        <option value="Late" selected="@isLate">⏰ Late</option>
+                        <option value="Absent" selected="@isAbsent">❌ Absent</option>
+                        <option value="Excused" selected="@isExcused">📝 Excused</option>
+                        <option value="HalfDay" selected="@isHalfDay">🕐 Half Day</option>
+                    </select>
+                    <span asp-validation-for="Status" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Remarks</label>
+                    <textarea name="Remarks" class="form-control" rows="3" placeholder="Add any notes or comments...">@Model.Remarks</textarea>
+                </div>
+
+                @if (ViewData.ModelState.ContainsKey("TimeOut") && ViewData.ModelState["TimeOut"]!.Errors.Count > 0)
+                {
+                    <div class="alert alert-danger">
+                        @ViewData.ModelState["TimeOut"]!.Errors[0].ErrorMessage
+                    </div>
+                }
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="fas fa-save"></i> Update Attendance
+                    </button>
+                    <a asp-action="Dashboard" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border-radius: 1rem;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-header {
+        font-size: 1.25rem;
+        font-weight: 600;
+        border-radius: 1rem 1rem 0 0;
+    }
+
+    .btn {
+        font-weight: 600;
+    }
+
+    .form-select, .form-control {
+        border-radius: 0.5rem;
+    }
+
+        .form-select:focus,
+        .form-control:focus {
+            border-color: #198754;
+            box-shadow: 0 0 8px rgba(25, 135, 84, 0.3);
+        }
+</style>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

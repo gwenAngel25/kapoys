@@ -1,0 +1,205 @@
+﻿@{
+    ViewData["Title"] = "Logs Statistics";
+    var stats = ViewBag.Statistics;
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-chart-bar"></i> Attendance Logs Statistics</h2>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Logs
+        </a>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Total Logs</h6>
+                            <h2 class="mb-0">@stats.TotalLogs</h2>
+                        </div>
+                        <div>
+                            <i class="fas fa-database fa-3x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-success shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Today</h6>
+                            <h2 class="mb-0">@stats.LogsToday</h2>
+                        </div>
+                        <div>
+                            <i class="fas fa-calendar-day fa-3x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-info shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">This Week</h6>
+                            <h2 class="mb-0">@stats.LogsThisWeek</h2>
+                        </div>
+                        <div>
+                            <i class="fas fa-calendar-week fa-3x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-warning shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">This Month</h6>
+                            <h2 class="mb-0">@stats.LogsThisMonth</h2>
+                        </div>
+                        <div>
+                            <i class="fas fa-calendar-alt fa-3x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions Breakdown -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-plus-circle"></i> Create Actions</h5>
+                </div>
+                <div class="card-body text-center">
+                    <h1 class="display-4 text-success">@stats.CreateCount</h1>
+                    <p class="text-muted">New attendance records created</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-edit"></i> Update Actions</h5>
+                </div>
+                <div class="card-body text-center">
+                    <h1 class="display-4 text-warning">@stats.UpdateCount</h1>
+                    <p class="text-muted">Attendance records modified</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="fas fa-trash-alt"></i> Delete Actions</h5>
+                </div>
+                <div class="card-body text-center">
+                    <h1 class="display-4 text-danger">@stats.DeleteCount</h1>
+                    <p class="text-muted">Attendance records deleted</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Performers -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-trophy"></i> Top 10 Most Active Users</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th style="width: 80px;">Rank</th>
+                                    <th>User</th>
+                                    <th style="width: 150px;">Total Actions</th>
+                                    <th style="width: 200px;">Activity</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (stats.TopPerformers != null && stats.TopPerformers.Count > 0)
+                                {
+                                    int rank = 1;
+                                    int maxCount = stats.TopPerformers[0].Count;
+
+                                    @foreach (var performer in stats.TopPerformers)
+                                    {
+                                        var percentage = (performer.Count * 100.0 / maxCount);
+                                        var badgeClass = rank <= 3 ? "badge-gold" : "";
+
+                                        <tr>
+                                            <td>
+                                                <span class="badge bg-@GetRankBadgeClass(rank) fs-6">
+                                                    #@rank
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <strong>@performer.Name</strong>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-secondary fs-6">@performer.Count actions</span>
+                                            </td>
+                                            <td>
+                                                <div class="progress" style="height: 25px;">
+                                                    <div class="progress-bar bg-@GetRankBadgeClass(rank)"
+                                                         role="progressbar"
+                                                         style="width: @percentage%"
+                                                         aria-valuenow="@performer.Count"
+                                                         aria-valuemin="0"
+                                                         aria-valuemax="@maxCount">
+                                                        @percentage.ToString("0")%
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        rank++;
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted">
+                                            No activity data available
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetRankBadgeClass(int rank)
+    {
+        return rank switch
+        {
+            1 => "warning",    // Gold
+            2 => "secondary",  // Silver
+            3 => "danger",     // Bronze
+            _ => "info"
+        };
+    }
+}

@@ -1,0 +1,186 @@
+﻿@model AttendanceSystem.Models.AttendanceLog
+@{
+    ViewData["Title"] = "Log Details";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-file-alt"></i> Log Details</h2>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Logs
+        </a>
+    </div>
+
+    <div class="row">
+        <!-- Main Information -->
+        <div class="col-md-6">
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Log Information</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th style="width: 40%;">Log ID:</th>
+                            <td><strong>@Model.Id</strong></td>
+                        </tr>
+                        <tr>
+                            <th>Action:</th>
+                            <td>
+                                <span class="badge bg-@GetActionBadgeClass(Model.Action) fs-6">
+                                    @Model.Action
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Attendance ID:</th>
+                            <td>@Model.AttendanceId</td>
+                        </tr>
+                        <tr>
+                            <th>Performed By:</th>
+                            <td>
+                                <i class="fas fa-user"></i> <strong>@(Model.PerformedBy?.Name ?? "System")</strong>
+                                @if (Model.PerformedBy != null)
+                                {
+                                    <br>
+                                
+                                    <small class="text-muted">(@Model.PerformedBy.Role)</small>
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Date & Time:</th>
+                            <td>@Model.CreatedAt.ToString("MMMM dd, yyyy HH:mm:ss")</td>
+                        </tr>
+                        <tr>
+                            <th>IP Address:</th>
+                            <td><code>@(Model.IpAddress ?? "Not recorded")</code></td>
+                        </tr>
+                        <tr>
+                            <th>User Agent:</th>
+                            <td><small class="text-muted">@(Model.UserAgent ?? "Not recorded")</small></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Information -->
+        <div class="col-md-6">
+            <div class="card shadow mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-clipboard-check"></i> Attendance Record</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Attendance != null)
+                    {
+                        <table class="table table-borderless">
+                            <tr>
+                                <th style="width: 40%;">Student:</th>
+                                <td><strong>@(Model.Attendance.User?.Name ?? "N/A")</strong></td>
+                            </tr>
+                            <tr>
+                                <th>Student Number:</th>
+                                <td>@(Model.Attendance.User?.StudentNumber ?? "N/A")</td>
+                            </tr>
+                            <tr>
+                                <th>Subject:</th>
+                                <td>@(Model.Attendance.Subject?.SubjectName ?? "N/A")</td>
+                            </tr>
+                            <tr>
+                                <th>Date:</th>
+                                <td>@Model.Attendance.Date.ToString("MMMM dd, yyyy")</td>
+                            </tr>
+                            <tr>
+                                <th>Time In:</th>
+                                <td>@Model.Attendance.TimeIn.ToString(@"hh\:mm")</td>
+                            </tr>
+                            <tr>
+                                <th>Time Out:</th>
+                                <td>@(Model.Attendance.TimeOut?.ToString(@"hh\:mm") ?? "Not set")</td>
+                            </tr>
+                            <tr>
+                                <th>Status:</th>
+                                <td>
+                                    <span class="badge bg-secondary">@Model.Attendance.Status</span>
+                                </td>
+                            </tr>
+                        </table>
+                    }
+                    else
+                    {
+                        <p class="text-muted">Attendance record not available or was deleted.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Changes Details -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow mb-4">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0"><i class="fas fa-exchange-alt"></i> Change Details</h5>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(Model.Reason))
+                    {
+                        <div class="alert alert-info">
+                            <strong><i class="fas fa-comment"></i> Reason:</strong>
+                            <p class="mb-0 mt-2">@Model.Reason</p>
+                        </div>
+                    }
+
+                    <div class="row">
+                        <!-- Old Values -->
+                        @if (!string.IsNullOrEmpty(Model.OldValues))
+                        {
+                            <div class="col-md-6">
+                                <h6 class="text-danger"><i class="fas fa-minus-circle"></i> Old Values</h6>
+                                <pre class="bg-light p-3 rounded"><code>@Model.OldValues</code></pre>
+                            </div>
+                        }
+
+                        <!-- New Values -->
+                        @if (!string.IsNullOrEmpty(Model.NewValues))
+                        {
+                            <div class="col-md-6">
+                                <h6 class="text-success"><i class="fas fa-plus-circle"></i> New Values</h6>
+                                <pre class="bg-light p-3 rounded"><code>@Model.NewValues</code></pre>
+                            </div>
+                        }
+
+                        @if (string.IsNullOrEmpty(Model.OldValues) && string.IsNullOrEmpty(Model.NewValues))
+                        {
+                            <div class="col-12">
+                                <p class="text-muted"><i class="fas fa-info-circle"></i> No change details recorded for this action.</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center">
+        <a asp-action="Index" class="btn btn-secondary btn-lg">
+            <i class="fas fa-arrow-left"></i> Back to Logs
+        </a>
+    </div>
+</div>
+
+@functions {
+    string GetActionBadgeClass(AttendanceSystem.Models.LogAction action)
+    {
+        return action switch
+        {
+            AttendanceSystem.Models.LogAction.Create => "success",
+            AttendanceSystem.Models.LogAction.Update => "warning",
+            AttendanceSystem.Models.LogAction.Delete => "danger",
+            AttendanceSystem.Models.LogAction.Approve => "info",
+            AttendanceSystem.Models.LogAction.Reject => "dark",
+            _ => "secondary"
+        };
+    }
+}

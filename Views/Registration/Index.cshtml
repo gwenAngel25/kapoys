@@ -1,0 +1,242 @@
+﻿@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="container mt-5">
+    <div class="card shadow-lg mx-auto p-4" style="max-width:600px; background: linear-gradient(to bottom right, #ffffff, #f0fff4);">
+        <h3 class="text-center mb-4 text-success">
+            <i class="fas fa-user-plus"></i> Registration
+        </h3>
+
+        @if (ViewBag.Message != null)
+        {
+            <div class="alert alert-@(ViewBag.MessageType ?? "info") alert-dismissible fade show" role="alert">
+                @ViewBag.Message
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <form method="post" id="registrationForm">
+            <!-- Role Selection -->
+            <div class="mb-4">
+                <label class="form-label fw-bold">Select Role *</label>
+                <select name="role" id="roleSelect" class="form-select form-select-lg" required>
+                    <option value="">-- Select Role --</option>
+                    <option value="Teacher">Teacher</option>
+                    <option value="Student">Student</option>
+                </select>
+            </div>
+
+            <!-- Teacher Fields -->
+            <div id="teacherFields" style="display: none;">
+                <h5 class="text-primary fw-bold mb-3">
+                    <i class="fas fa-chalkboard-teacher"></i> Teacher Information
+                </h5>
+
+                <div class="mb-3">
+                    <label class="form-label">Full Name *</label>
+                    <input type="text" name="teacherName" class="form-control" placeholder="Enter full name" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Employee Number *</label>
+                    <input type="text" name="employeeNumber" class="form-control" placeholder="Enter employee number" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Email *</label>
+                    <input type="email" name="teacherEmail" class="form-control" placeholder="Enter email address" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Password *</label>
+                    <input type="password" name="teacherPassword" class="form-control" placeholder="Enter password" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Department (Optional)</label>
+                    <select name="teacherDepartmentId" class="form-select">
+                        <option value="">-- Select Department --</option>
+                        @foreach (var dept in ViewBag.Departments)
+                        {
+                            <option value="@dept.Value">@dept.Text</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <!-- Student Fields -->
+            <div id="studentFields" style="display: none;">
+                <h5 class="text-success fw-bold mb-3">
+                    <i class="fas fa-user-graduate"></i> Student Information
+                </h5>
+
+                <div class="mb-3">
+                    <label class="form-label">Full Name *</label>
+                    <input type="text" name="studentName" class="form-control" placeholder="Enter full name" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Student Number *</label>
+                    <input type="text" name="studentNumber" class="form-control" placeholder="Enter student number" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Email *</label>
+                    <input type="email" name="studentEmail" class="form-control" placeholder="Enter email address" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Password *</label>
+                    <input type="password" name="studentPassword" class="form-control" placeholder="Enter password" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Department *</label>
+                    <select name="studentDepartmentId" id="studentDepartment" class="form-select">
+                        <option value="">-- Select Department --</option>
+                        @foreach (var dept in ViewBag.Departments)
+                        {
+                            <option value="@dept.Value">@dept.Text</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Year Level *</label>
+                    <select name="yearLevel" id="yearLevel" class="form-select">
+                        <option value="">-- Select Year --</option>
+                        <option value="1">1st Year</option>
+                        <option value="2">2nd Year</option>
+                        <option value="3">3rd Year</option>
+                        <option value="4">4th Year</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Block *</label>
+                    <select name="blockId" id="blockSelect" class="form-select">
+                        <option value="">-- Select Block --</option>
+                    </select>
+                    <small class="text-muted">Select department and year level first</small>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-success btn-lg w-100 fw-bold mt-3">
+                <i class="fas fa-check-circle"></i> Register
+            </button>
+        </form>
+
+        <div class="text-center mt-3">
+            <a asp-controller="Login" asp-action="Index" class="text-decoration-none">
+                Already have an account? Login here
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const roleSelect = document.getElementById('roleSelect');
+    const teacherFields = document.getElementById('teacherFields');
+    const studentFields = document.getElementById('studentFields');
+    const studentDepartment = document.getElementById('studentDepartment');
+    const yearLevel = document.getElementById('yearLevel');
+    const blockSelect = document.getElementById('blockSelect');
+
+    // Show/hide fields based on role
+    roleSelect.addEventListener('change', function () {
+        const role = this.value;
+
+        if (role === 'Teacher') {
+            teacherFields.style.display = 'block';
+            studentFields.style.display = 'none';
+
+            // Make teacher fields required
+            teacherFields.querySelectorAll('input').forEach(input => {
+                if (input.name !== 'teacherDepartmentId') {
+                    input.required = true;
+                }
+            });
+
+            // Make student fields not required
+            studentFields.querySelectorAll('input, select').forEach(input => {
+                input.required = false;
+            });
+        }
+        else if (role === 'Student') {
+            teacherFields.style.display = 'none';
+            studentFields.style.display = 'block';
+
+            // Make student fields required
+            studentFields.querySelectorAll('input, select').forEach(input => {
+                input.required = true;
+            });
+
+            // Make teacher fields not required
+            teacherFields.querySelectorAll('input, select').forEach(input => {
+                input.required = false;
+            });
+        }
+        else {
+            teacherFields.style.display = 'none';
+            studentFields.style.display = 'none';
+        }
+    });
+
+    // Load blocks when department and year level are selected
+    function loadBlocks() {
+        const deptId = studentDepartment.value;
+        const year = yearLevel.value;
+
+        if (deptId && year) {
+            fetch(`/Registration/GetBlocksByDepartmentAndYear?departmentId=${deptId}&yearLevel=${year}`)
+                .then(response => response.json())
+                .then(data => {
+                    blockSelect.innerHTML = '<option value="">-- Select Block --</option>';
+
+                    if (data.length > 0) {
+                        data.forEach(block => {
+                            const option = document.createElement('option');
+                            option.value = block.id;
+                            option.textContent = block.displayName;
+                            blockSelect.appendChild(option);
+                        });
+                    } else {
+                        blockSelect.innerHTML = '<option value="">No blocks available</option>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading blocks:', error);
+                    blockSelect.innerHTML = '<option value="">Error loading blocks</option>';
+                });
+        } else {
+            blockSelect.innerHTML = '<option value="">-- Select Block --</option>';
+        }
+    }
+
+    studentDepartment.addEventListener('change', loadBlocks);
+    yearLevel.addEventListener('change', loadBlocks);
+</script>
+
+<style>
+    .form-select:focus,
+    .form-control:focus {
+        border-color: #198754;
+        box-shadow: 0 0 8px rgba(25, 135, 84, 0.3);
+    }
+
+    .btn-success:hover {
+        background-color: #157347;
+        transform: scale(1.02);
+        transition: 0.2s;
+    }
+
+    .card {
+        border-radius: 1rem;
+    }
+
+    label.form-label {
+        font-weight: 500;
+        color: #333;
+    }
+</style>

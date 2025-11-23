@@ -1,0 +1,58 @@
+﻿@model IEnumerable<AttendanceSystem.Models.Setting>
+@{
+    ViewData["Title"] = "Settings";
+}
+
+<div class="container mt-4">
+    <h3 class="text-center text-primary mb-4">
+        <i class="fas fa-cog"></i> System Settings
+    </h3>
+
+    <div class="mb-3">
+        <a asp-controller="Home" asp-action="Dashboard" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="fas fa-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-primary">
+                        <tr>
+                            <th>Setting Key</th>
+                            <th>Value</th>
+                            <th>Description</th>
+                            <th>Last Updated</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var setting in Model)
+                        {
+                            <tr>
+                                <td><strong>@setting.SettingKey</strong></td>
+                                <td>@setting.SettingValue</td>
+                                <td>@setting.Description</td>
+                                <td>@setting.UpdatedAt.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    <a asp-action="Edit" asp-route-id="@setting.Id" class="btn btn-sm btn-warning">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

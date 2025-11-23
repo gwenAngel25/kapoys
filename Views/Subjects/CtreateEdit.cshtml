@@ -1,0 +1,82 @@
+﻿@model AttendanceSystem.Models.Subject
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Create Subject" : "Edit Subject";
+    var isEdit = Model.Id != 0;
+}
+
+<div class="container mt-5">
+    <div class="card shadow-lg mx-auto" style="max-width:700px;">
+        <div class="card-header @(isEdit ? "bg-warning" : "bg-success") text-white">
+            <h4><i class="fas fa-@(isEdit ? "edit" : "plus")"></i> @ViewData["Title"]</h4>
+        </div>
+        <div class="card-body">
+            <form asp-action="@(isEdit ? "Edit" : "Create")" method="post">
+                @Html.AntiForgeryToken()
+                @if (isEdit)
+                {
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="CreatedAt" />
+ }
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="SubjectName" class="form-label fw-bold">Subject Name *</label>
+                        <input asp-for="SubjectName" class="form-control" placeholder="e.g., Web Development" required />
+                        <span asp-validation-for="SubjectName" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="SubjectCode" class="form-label fw-bold">Subject Code *</label>
+                        <input asp-for="SubjectCode" class="form-control" placeholder="e.g., IT315" maxlength="20" required />
+                        <span asp-validation-for="SubjectCode" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="DepartmentId" class="form-label fw-bold">Department</label>
+                        <select asp-for="DepartmentId" asp-items="ViewBag.Departments" class="form-select">
+                            <option value="">-- Select Department --</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="TeacherUserId" class="form-label fw-bold">Teacher</label>
+                        <select asp-for="TeacherUserId" asp-items="ViewBag.Teachers" class="form-select">
+                            <option value="">-- Select Teacher --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="ScheduleTime" class="form-label fw-bold">Schedule Time</label>
+                        <input asp-for="ScheduleTime" type="time" class="form-control" />
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Schedule Days</label>
+                        <input type="text" name="scheduleDaysString" class="form-control"
+                               value="@Model.ScheduleDays" placeholder="e.g., Monday,Wednesday,Friday" />
+                        <small class="text-muted">Separate days with commas</small>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-@(isEdit ? "warning" : "success") btn-lg">
+                        <i class="fas fa-save"></i> @(isEdit ? "Update" : "Create") Subject
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

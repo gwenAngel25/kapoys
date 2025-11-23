@@ -1,0 +1,222 @@
+﻿@model IEnumerable<AttendanceSystem.Models.Attendance>
+@{
+    ViewData["Title"] = "Student Dashboard";
+}
+<div class="container mt-5">
+    <h3 class="text-center text-primary mb-4">🎓 Welcome, @ViewBag.StudentName!</h3>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow-lg p-3 rounded">
+        <h5 class="card-title mb-3">
+            <i class="fas fa-calendar-check"></i> My Attendance Records
+        </h5>
+
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover table-striped text-center align-middle">
+                    <thead class="table-info">
+                        <tr>
+                            <th>Subject</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Time In</th>
+                            <th>Time Out</th>
+                            <th>Duration (hrs)</th>
+                            <th>Remarks</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@(item.Subject?.SubjectName ?? "—")</td>
+                                <td>@item.Date.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    <span class="badge bg-@GetStatusBadgeClass(item.Status)">
+                                        @GetStatusIcon(item.Status) @item.Status
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (item.Status == AttendanceSystem.Models.AttendanceStatus.Absent)
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                    else
+                                    {
+                                        @item.TimeIn.ToString(@"hh\:mm")
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.Status == AttendanceSystem.Models.AttendanceStatus.Absent)
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                    else if (item.TimeOut.HasValue)
+                                    {
+                                        @item.TimeOut.Value.ToString(@"hh\:mm")
+                                    }
+                                    else
+                                    {
+                                        <span class="text-warning">Not set</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.TotalHours.HasValue)
+                                    {
+                                        @item.TotalHours.Value.ToString("0.00")
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">N/A</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.Remarks))
+                                    {
+                                        <small class="text-muted">@item.Remarks</small>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.Status == AttendanceSystem.Models.AttendanceStatus.Absent)
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                    else if (!item.TimeOut.HasValue)
+                                    {
+                                        <form asp-action="CheckOut" method="post" style="display:inline;">
+                                            <input type="hidden" name="attendanceId" value="@item.Id" />
+                                            <button type="submit" class="btn btn-warning btn-sm">
+                                                <i class="fas fa-sign-out-alt"></i> Check Out
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check"></i> Complete
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Summary Statistics -->
+            <div class="row mt-4">
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="card border-success">
+                        <div class="card-body text-center">
+                            <h5 class="text-success">@Model.Count(a => a.Status == AttendanceSystem.Models.AttendanceStatus.Present)</h5>
+                            <small class="text-muted">Present</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="card border-warning">
+                        <div class="card-body text-center">
+                            <h5 class="text-warning">@Model.Count(a => a.Status == AttendanceSystem.Models.AttendanceStatus.Late)</h5>
+                            <small class="text-muted">Late</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="card border-danger">
+                        <div class="card-body text-center">
+                            <h5 class="text-danger">@Model.Count(a => a.Status == AttendanceSystem.Models.AttendanceStatus.Absent)</h5>
+                            <small class="text-muted">Absent</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="card border-info">
+                        <div class="card-body text-center">
+                            <h5 class="text-info">@Model.Count(a => a.Status == AttendanceSystem.Models.AttendanceStatus.Excused)</h5>
+                            <small class="text-muted">Excused</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info text-center">
+                <i class="fas fa-info-circle"></i> No attendance records found.
+            </div>
+        }
+
+        <div class="text-center mt-3">
+            <a asp-action="Logout" class="btn btn-secondary btn-lg">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetStatusBadgeClass(AttendanceSystem.Models.AttendanceStatus status)
+    {
+        return status switch
+        {
+            AttendanceSystem.Models.AttendanceStatus.Present => "success",
+            AttendanceSystem.Models.AttendanceStatus.Late => "warning",
+            AttendanceSystem.Models.AttendanceStatus.Absent => "danger",
+            AttendanceSystem.Models.AttendanceStatus.Excused => "info",
+            AttendanceSystem.Models.AttendanceStatus.HalfDay => "secondary",
+            _ => "secondary"
+        };
+    }
+
+    string GetStatusIcon(AttendanceSystem.Models.AttendanceStatus status)
+    {
+        return status switch
+        {
+            AttendanceSystem.Models.AttendanceStatus.Present => "✅",
+            AttendanceSystem.Models.AttendanceStatus.Late => "⏰",
+            AttendanceSystem.Models.AttendanceStatus.Absent => "❌",
+            AttendanceSystem.Models.AttendanceStatus.Excused => "📝",
+            AttendanceSystem.Models.AttendanceStatus.HalfDay => "🕐",
+            _ => ""
+        };
+    }
+}
+
+<style>
+    .table-hover tbody tr:hover {
+        background-color: #cff4fc;
+        transition: 0.2s;
+    }
+
+    .card {
+        border-radius: 1rem;
+    }
+
+    .badge {
+        font-size: 0.9rem;
+        padding: 0.5rem 0.75rem;
+    }
+
+    .table th {
+        font-weight: 600;
+        background-color: #d1ecf1;
+    }
+
+    .btn-warning:hover {
+        transform: scale(1.05);
+        transition: 0.2s;
+    }
+</style>

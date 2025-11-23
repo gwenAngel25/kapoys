@@ -1,0 +1,50 @@
+﻿@model AttendanceSystem.Models.Setting
+@{
+    ViewData["Title"] = "Edit Setting";
+}
+
+<div class="container mt-5">
+    <div class="card shadow-lg mx-auto" style="max-width:600px;">
+        <div class="card-header bg-warning text-dark">
+            <h4><i class="fas fa-edit"></i> Edit Setting</h4>
+        </div>
+        <div class="card-body">
+            <form asp-action="Edit" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="SettingKey" />
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Setting Key</label>
+                    <input asp-for="SettingKey" class="form-control" readonly />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="SettingValue" class="form-label fw-bold">Value *</label>
+                    <input asp-for="SettingValue" class="form-control" required />
+                    <span asp-validation-for="SettingValue" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label fw-bold">Description</label>
+                    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-warning btn-lg">
+                        <i class="fas fa-save"></i> Update Setting
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

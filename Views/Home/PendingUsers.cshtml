@@ -1,0 +1,199 @@
+﻿@{
+    ViewData["Title"] = "Pending User Approvals";
+}
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4"><i class="fas fa-user-clock"></i> Pending User Approvals</h2>
+    <p class="text-center text-muted">Welcome, @ViewBag.Username</p>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Pending Admins -->
+    @if (ViewBag.PendingAdmins != null && ViewBag.PendingAdmins.Count > 0)
+    {
+        <div class="card mb-4 shadow">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="fas fa-user-shield"></i> Pending Admins (@ViewBag.PendingAdmins.Count)</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Registration Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var admin in ViewBag.PendingAdmins)
+                            {
+                                <tr>
+                                    <td>@admin.Name</td>
+                                    <td>@admin.Email</td>
+                                    <td>@admin.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                    <td>
+                                        <form asp-action="ApproveAdmin" method="post" style="display:inline;">
+                                            <input type="hidden" name="id" value="@admin.Id" />
+                                            <button type="submit" class="btn btn-sm btn-success">
+                                                <i class="fas fa-check"></i> Approve
+                                            </button>
+                                        </form>
+                                        <form asp-action="RejectAdmin" method="post" style="display:inline; margin-left: 5px;">
+                                            <input type="hidden" name="id" value="@admin.Id" />
+                                            <button type="submit" class="btn btn-sm btn-danger"
+                                                    onclick="return confirm('Are you sure you want to reject this admin? This will delete their registration.')">
+                                                <i class="fas fa-times"></i> Reject
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> No pending admins.
+        </div>
+    }
+
+    <!-- Pending Teachers -->
+    @if (ViewBag.PendingTeachers != null && ViewBag.PendingTeachers.Count > 0)
+    {
+        <div class="card mb-4 shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-chalkboard-teacher"></i> Pending Teachers (@ViewBag.PendingTeachers.Count)</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Name</th>
+                                <th>Employee No.</th>
+                                <th>Email</th>
+                                <th>Department</th>
+                                <th>Registration Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var teacher in ViewBag.PendingTeachers)
+                            {
+                                <tr>
+                                    <td>@teacher.Name</td>
+                                    <td>@teacher.EmployeeNumber</td>
+                                    <td>@teacher.Email</td>
+                                    <td>@(teacher.Department?.Name ?? "Not assigned")</td>
+                                    <td>@teacher.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                    <td>
+                                        <form asp-action="ApproveTeacher" method="post" style="display:inline;">
+                                            <input type="hidden" name="id" value="@teacher.Id" />
+                                            <button type="submit" class="btn btn-sm btn-success">
+                                                <i class="fas fa-check"></i> Approve
+                                            </button>
+                                        </form>
+                                        <form asp-action="RejectTeacher" method="post" style="display:inline; margin-left: 5px;">
+                                            <input type="hidden" name="id" value="@teacher.Id" />
+                                            <button type="submit" class="btn btn-sm btn-danger"
+                                                    onclick="return confirm('Are you sure you want to reject this teacher? This will delete their registration.')">
+                                                <i class="fas fa-times"></i> Reject
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> No pending teachers.
+        </div>
+    }
+
+    <!-- Pending Students -->
+    @if (ViewBag.PendingStudents != null && ViewBag.PendingStudents.Count > 0)
+    {
+        <div class="card mb-4 shadow">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-user-graduate"></i> Pending Students (@ViewBag.PendingStudents.Count)</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Name</th>
+                                <th>Student No</th>
+                                <th>Email</th>
+                                <th>Department</th>
+                                <th>Block</th>
+                                <th>Year</th>
+                                <th>Registration Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var student in ViewBag.PendingStudents)
+                            {
+                                <tr>
+                                    <td>@student.Name</td>
+                                    <td>@student.StudentNumber</td>
+                                    <td>@student.Email</td>
+                                    <td>@(student.Department?.Name ?? "N/A")</td>
+                                    <td>@(student.Block != null ? "Block " + student.Block.BlockNumber : "N/A")</td>
+                                    <td>Year @(student.YearLevel ?? 0)</td>
+                                    <td>@student.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                    <td>
+                                        <form asp-action="ApproveStudent" method="post" style="display:inline;">
+                                            <input type="hidden" name="id" value="@student.Id" />
+                                            <button type="submit" class="btn btn-sm btn-success">
+                                                <i class="fas fa-check"></i> Approve
+                                            </button>
+                                        </form>
+                                        <form asp-action="RejectStudent" method="post" style="display:inline; margin-left: 5px;">
+                                            <input type="hidden" name="id" value="@student.Id" />
+                                            <button type="submit" class="btn btn-sm btn-danger"
+                                                    onclick="return confirm('Are you sure you want to reject this student? This will delete their registration.')">
+                                                <i class="fas fa-times"></i> Reject
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> No pending students.
+        </div>
+    }
+
+    <div class="text-center mt-4">
+        <a asp-action="Dashboard" class="btn btn-secondary btn-lg">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
